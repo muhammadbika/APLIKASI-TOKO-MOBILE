@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import 'core/theme/app_theme.dart';
+import 'data/shop_repository.dart';
 import 'screens/main_shell.dart';
 
 void main() {
@@ -12,11 +14,14 @@ class TokoAndienApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Toko Andien',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      home: const MainShell(),
+    return Provider<ShopRepository>(
+      create: (_) => ShopRepository(),
+      child: MaterialApp(
+        title: 'Toko Andien',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        home: const MainShell(),
+      ),
     );
   }
 }
