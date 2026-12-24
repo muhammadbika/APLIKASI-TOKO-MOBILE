@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_theme.dart';
 import '../widgets/brand_mark.dart';
+import 'inventory_screen.dart';
 import 'tab_placeholder_screen.dart';
 
 class MainShell extends StatefulWidget {
@@ -36,8 +37,15 @@ class _MainShellState extends State<MainShell> {
         index: _selectedIndex,
         children: [
           const _HomeScreen(),
-          for (final tab in _tabs.skip(1))
-            TabPlaceholderScreen(title: tab.label, icon: tab.selectedIcon),
+          TabPlaceholderScreen(
+            title: _tabs[1].label,
+            icon: _tabs[1].selectedIcon,
+          ),
+          const InventoryScreen(),
+          TabPlaceholderScreen(
+            title: _tabs[3].label,
+            icon: _tabs[3].selectedIcon,
+          ),
         ],
       ),
       bottomNavigationBar: NavigationBar(

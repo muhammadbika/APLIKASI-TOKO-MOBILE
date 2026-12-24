@@ -11,6 +11,11 @@ void main() {
       mutations: [
         {'transaction_id': 1, 'amount': 12500},
         {'transaction_id': null, 'amount': -4000},
+        {
+          'transaction_id': null,
+          'amount': -1000,
+          'source_fund': 'uang_pribadi',
+        },
         {'transaction_id': 2, 'amount': 7000},
       ],
       items: [
@@ -31,7 +36,7 @@ void main() {
 
     expect(summary.omzet, 12500);
     expect(summary.uangMasuk, 12500);
-    expect(summary.pengeluaran, 4000);
+    expect(summary.pengeluaran, 5000);
     expect(summary.saldoKas, 8500);
     expect(summary.perkiraanLaba, 4500);
   });

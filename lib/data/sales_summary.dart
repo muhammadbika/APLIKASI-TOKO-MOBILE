@@ -28,7 +28,7 @@ class SalesSummary {
       final transactionId = row['transaction_id'] as int?;
       if (transactionId != null && !validIds.contains(transactionId)) continue;
       final amount = row['amount'] as int;
-      saldoKas += amount;
+      if (row['source_fund'] != 'uang_pribadi') saldoKas += amount;
       if (amount > 0) uangMasuk += amount;
       if (amount < 0) pengeluaran += -amount;
     }

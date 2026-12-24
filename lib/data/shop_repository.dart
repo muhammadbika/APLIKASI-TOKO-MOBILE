@@ -25,11 +25,31 @@ class ShopRepository {
     return product.id!;
   }
 
-  Future<List<Product>> getProducts() async =>
+  Future<List<Product>> getProducts({bool includeArchived = false}) async =>
       (await (await _helper.database).query(
         'products',
+        where: includeArchived ? null : 'is_archived = 0',
         orderBy: 'name',
       )).map(Product.fromMap).toList();
+
+  Future<void> setArchived(int productId, bool archived) async {
+    await (await _helper.database).update(
+      'products',
+      {'is_archived': archived ? 1 : 0, 'updated_at': _now()},
+      where: 'id = ?',
+      whereArgs: [productId],
+    );
+  }
+
+  Future<bool> getRecordStockExpense() async {
+    final rows = await (await _helper.database).query(
+      'settings',
+      columns: ['record_stock_expense'],
+      where: 'id = 1',
+      limit: 1,
+    );
+    return rows.isNotEmpty && rows.first['record_stock_expense'] == 1;
+  }
 
   Future<List<SaleTransaction>> getTransactions() async =>
       (await (await _helper.database).query(
@@ -111,8 +131,11 @@ class ShopRepository {
     required int quantity,
     required String reason,
     int? costPrice,
+    String sourceFund = 'kas_warung',
   }) async {
-    if (quantity <= 0 || reason.trim().isEmpty) {
+    if (quantity <= 0 ||
+        reason.trim().isEmpty ||
+        !{'kas_warung', 'uang_pribadi'}.contains(sourceFund)) {
       throw ArgumentError('Jumlah dan alasan wajib valid.');
     }
     await (await _helper.database).transaction((txn) async {
@@ -142,11 +165,13 @@ class ShopRepository {
         whereArgs: [productId],
         limit: 1,
       );
-      if ((settings.first['record_stock_expense'] as int) == 1) {
+      if ((settings.first['record_stock_expense'] as int) == 1 &&
+          sourceFund == 'kas_warung') {
         final cost = costPrice ?? product.first['cost_price'] as int;
         await txn.insert('cash_mutations', {
           'kind': 'warung',
           'amount': -(quantity * cost),
+          'source_fund': 'kas_warung',
           'description': 'Belanja stok: ${product.first['name']}',
           'created_at': now,
         });

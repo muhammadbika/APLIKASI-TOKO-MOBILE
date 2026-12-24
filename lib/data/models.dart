@@ -3,24 +3,40 @@ class Product {
     this.id,
     required this.name,
     this.sku,
+    this.barcode,
+    this.category = 'Umum',
+    this.unit = 'pcs',
     required this.price,
-    required this.costPrice,
+    this.costPrice,
     required this.stock,
+    this.minStock = 5,
+    this.imagePath,
+    this.isArchived = false,
     this.createdAt,
     this.updatedAt,
   });
   final int? id;
   final String name;
   final String? sku;
-  final int price, costPrice, stock;
+  final String? barcode, imagePath;
+  final String category, unit;
+  final int price, stock, minStock;
+  final int? costPrice;
+  final bool isArchived;
   final String? createdAt, updatedAt;
   Map<String, Object?> toMap() => {
     'id': id,
     'name': name,
     'sku': sku,
-    'price': price,
+    'barcode': barcode,
+    'category': category,
+    'unit': unit,
+    'sell_price': price,
     'cost_price': costPrice,
     'stock': stock,
+    'min_stock': minStock,
+    'image_path': imagePath,
+    'is_archived': isArchived ? 1 : 0,
     'created_at': createdAt,
     'updated_at': updatedAt,
   };
@@ -28,9 +44,15 @@ class Product {
     id: m['id'] as int?,
     name: m['name'] as String,
     sku: m['sku'] as String?,
-    price: m['price'] as int,
-    costPrice: m['cost_price'] as int,
+    barcode: m['barcode'] as String?,
+    category: m['category'] as String? ?? 'Umum',
+    unit: m['unit'] as String? ?? 'pcs',
+    price: m['sell_price'] as int,
+    costPrice: m['cost_price'] as int?,
     stock: m['stock'] as int,
+    minStock: m['min_stock'] as int? ?? 5,
+    imagePath: m['image_path'] as String?,
+    isArchived: (m['is_archived'] as int? ?? 0) == 1,
     createdAt: m['created_at'] as String?,
     updatedAt: m['updated_at'] as String?,
   );
