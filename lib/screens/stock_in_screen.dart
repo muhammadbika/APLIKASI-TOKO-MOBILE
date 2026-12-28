@@ -1,13 +1,14 @@
-import 'dart:io';
-
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../core/formatters.dart';
+import '../core/rupiah_formatter.dart';
 import '../core/theme/app_theme.dart';
 import '../data/models.dart';
 import '../data/shop_repository.dart';
+import '../widgets/product_image.dart';
+
+import '../widgets/button_micro_interaction.dart';
 
 class StockInScreen extends StatefulWidget {
   const StockInScreen({required this.product, super.key});
@@ -27,7 +28,9 @@ class _StockInScreenState extends State<StockInScreen> {
   void initState() {
     super.initState();
     _cost = TextEditingController(
-      text: widget.product.costPrice?.toString() ?? '',
+      text: widget.product.costPrice == null
+          ? ''
+          : formatRupiahInput(widget.product.costPrice!),
     );
     _loadSetting();
   }
@@ -45,8 +48,7 @@ class _StockInScreenState extends State<StockInScreen> {
     super.dispose();
   }
 
-  int get _unitCost =>
-      int.tryParse(_cost.text) ?? widget.product.costPrice ?? 0;
+  int get _unitCost => parseRupiahToInt(_cost.text);
 
   @override
   Widget build(BuildContext context) {
@@ -58,24 +60,14 @@ class _StockInScreenState extends State<StockInScreen> {
         padding: EdgeInsets.fromLTRB(narrow ? 16 : 22, 8, narrow ? 16 : 22, 24),
         children: [
           Center(
-            child: ClipRRect(
+            child: ProductImage(
+              imageBase64: product.imageBase64,
+              imageAssetPath: product.imageAssetPath,
+              category: product.category,
+              width: 142,
+              height: 126,
+              iconSize: 46,
               borderRadius: BorderRadius.circular(24),
-              child: SizedBox(
-                width: 142,
-                height: 126,
-                child:
-                    product.imagePath != null &&
-                        File(product.imagePath!).existsSync()
-                    ? Image.file(File(product.imagePath!), fit: BoxFit.cover)
-                    : const ColoredBox(
-                        color: AppColors.white,
-                        child: Icon(
-                          Icons.inventory_2_outlined,
-                          size: 46,
-                          color: AppColors.forest,
-                        ),
-                      ),
-              ),
             ),
           ),
           const SizedBox(height: 12),
@@ -130,7 +122,7 @@ class _StockInScreenState extends State<StockInScreen> {
           TextField(
             controller: _cost,
             keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            inputFormatters: [const RupiahInputFormatter()],
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               labelText: 'Modal per unit',
@@ -162,13 +154,18 @@ class _StockInScreenState extends State<StockInScreen> {
                   ),
                 ),
                 Flexible(
-                  child: Text(
-                    formatRupiah(_unitCost * _quantity),
-                    textAlign: TextAlign.end,
-                    style: const TextStyle(
-                      color: AppColors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      formatRupiah(_unitCost * _quantity),
+                      textAlign: TextAlign.end,
+                      style: const TextStyle(
+                        color: AppColors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        fontFeatures: [FontFeature.tabularFigures()],
+                      ),
                     ),
                   ),
                 ),
@@ -215,12 +212,14 @@ class _StockInScreenState extends State<StockInScreen> {
             ],
           ),
           const SizedBox(height: 22),
-          FilledButton.icon(
-            onPressed: _saving ? null : _save,
-            icon: const Icon(Icons.add_box_outlined),
-            label: Text(_saving ? 'Menyimpan…' : 'Simpan stok'),
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(52),
+          PressScale(
+            child: FilledButton.icon(
+              onPressed: ButtonFeedback.delayed(_saving ? null : _save),
+              icon: const Icon(Icons.add_box_outlined),
+              label: Text(_saving ? 'Menyimpan…' : 'Simpan stok'),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+              ),
             ),
           ),
         ],
@@ -228,21 +227,26 @@ class _StockInScreenState extends State<StockInScreen> {
     );
   }
 
-  Widget _quantityButton(IconData icon, VoidCallback onPressed) =>
-      IconButton.filledTonal(
-        onPressed: onPressed,
-        icon: Icon(icon),
-        iconSize: 25,
-        constraints: const BoxConstraints.tightFor(width: 50, height: 50),
-      );
-  Widget _fundChip(String label, String value, IconData icon) => ChoiceChip(
-    avatar: Icon(icon, size: 18),
-    label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
-    selected: _sourceFund == value,
-    onSelected: (_) => setState(() => _sourceFund = value),
-    showCheckmark: false,
-    visualDensity: VisualDensity.compact,
-    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
+  Widget _quantityButton(IconData icon, VoidCallback onPressed) => PressScale(
+    child: IconButton.filledTonal(
+      onPressed: ButtonFeedback.delayed(onPressed),
+      icon: Icon(icon),
+      iconSize: 25,
+      constraints: const BoxConstraints.tightFor(width: 50, height: 50),
+    ),
+  );
+  Widget _fundChip(String label, String value, IconData icon) => PressScale(
+    child: ChoiceChip(
+      avatar: Icon(icon, size: 18),
+      label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+      selected: _sourceFund == value,
+      onSelected: ButtonFeedback.delayedValue(
+        (_) => setState(() => _sourceFund = value),
+      ),
+      showCheckmark: false,
+      visualDensity: VisualDensity.compact,
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
+    ),
   );
 
   Future<void> _save() async {

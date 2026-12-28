@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "815093483863",
+    "project_id": "toko-andien",
+    "storage_bucket": "toko-andien.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:815093483863:android:ec2e82fe53420ece269612",
+        "android_client_info": {
+          "package_name": "com.example.toko_andien"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "815093483863-7dafa9m408cr6ulpp9bof8ui370eu0db.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBBcmdZHCRgkD-aX-DYnprMyIrnw2DCIdA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "815093483863-7dafa9m408cr6ulpp9bof8ui370eu0db.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

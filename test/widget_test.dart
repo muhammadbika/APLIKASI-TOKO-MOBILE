@@ -1,10 +1,3 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:toko_andien/main.dart';
 
@@ -14,9 +7,10 @@ void main() {
   ) async {
     await tester.pumpWidget(const TokoAndienApp());
 
-    expect(find.text('Beranda'), findsWidgets);
-    expect(find.text('Kasir'), findsOneWidget);
+    expect(find.text('Beranda'), findsOneWidget);
     expect(find.text('Barang'), findsOneWidget);
-    expect(find.text('Keuangan'), findsOneWidget);
+    expect(find.text('Laporan'), findsOneWidget);
+    expect(find.text('Pengaturan'), findsOneWidget);
+    expect(find.text('Kasir'), findsNothing);
   });
 }

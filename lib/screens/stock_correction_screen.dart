@@ -6,6 +6,8 @@ import '../core/theme/app_theme.dart';
 import '../data/models.dart';
 import '../data/shop_repository.dart';
 
+import '../widgets/button_micro_interaction.dart';
+
 class StockCorrectionScreen extends StatefulWidget {
   const StockCorrectionScreen({super.key});
   @override
@@ -126,12 +128,14 @@ class _StockCorrectionScreenState extends State<StockCorrectionScreen> {
                 validator: (v) => v == null ? 'Pilih alasan' : null,
               ),
               const SizedBox(height: 24),
-              FilledButton.icon(
-                onPressed: _saving ? null : _save,
-                icon: const Icon(Icons.check_circle_outline),
-                label: Text(_saving ? 'Menyimpan…' : 'Simpan koreksi'),
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(52),
+              PressScale(
+                child: FilledButton.icon(
+                  onPressed: ButtonFeedback.delayed(_saving ? null : _save),
+                  icon: const Icon(Icons.check_circle_outline),
+                  label: Text(_saving ? 'Menyimpan…' : 'Simpan koreksi'),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                  ),
                 ),
               ),
               const SizedBox(height: 10),

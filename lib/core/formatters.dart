@@ -27,3 +27,36 @@ String formatTanggalIndonesia(DateTime date) =>
 
 String formatTanggalIsoIndonesia(String isoDate) =>
     formatTanggalIndonesia(DateTime.parse(isoDate).toLocal());
+
+const _monthsShortId = <String>[
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'Mei',
+  'Jun',
+  'Jul',
+  'Agu',
+  'Sep',
+  'Okt',
+  'Nov',
+  'Des',
+];
+
+String formatTanggalPendekIndonesia(DateTime date) =>
+    '${date.day} ${_monthsShortId[date.month - 1]} ${date.year}';
+
+String formatBulanTahunIndonesia(DateTime date) =>
+    '${_monthsId[date.month - 1]} ${date.year}';
+
+String formatJamIndonesia(DateTime date) {
+  final hour = date.hour.toString().padLeft(2, '0');
+  final minute = date.minute.toString().padLeft(2, '0');
+  return '$hour:$minute';
+}
+
+String formatTanggalJamIndonesia(DateTime date) =>
+    '${formatTanggalIndonesia(date)}, ${formatJamIndonesia(date)}';
+
+String formatTanggalJamIsoIndonesia(String isoDate) =>
+    formatTanggalJamIndonesia(DateTime.parse(isoDate).toLocal());

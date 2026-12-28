@@ -1,6 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.CAMERA" />
     <application
-        android:label="toko_andien"
+        android:label="Toko Andien"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
